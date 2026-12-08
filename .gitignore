@@ -1,0 +1,5 @@
+.env
+Contract/lib/
+Contract/broadcast/
+**/node_modules/
+Frontend/dist/
