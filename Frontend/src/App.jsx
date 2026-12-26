@@ -15,6 +15,7 @@ export default function App() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [rooms, setRooms] = useState([]);
   const [error, setError] = useState("");
+  const [wrongNetwork, setWrongNetwork] = useState(false);
 
   // The READ pattern: ask the contract, store the answer in state.
   async function loadRooms(c = contract) {
@@ -27,8 +28,10 @@ export default function App() {
       const provider = new ethers.BrowserProvider(window.ethereum);
       await provider.send("eth_requestAccounts", []);
       const network = await provider.getNetwork();
-      if (network.chainId !== SEPOLIA) return setError("Wrong network. Switch MetaMask to Sepolia.");
-
+if (network.chainId !== SEPOLIA) {
+  setWrongNetwork(true);
+  return setError("Wrong network. Switch MetaMask to Sepolia.");
+}
       const signer = await provider.getSigner(); // the wallet that signs transactions
       const c = new ethers.Contract(CONTRACT_ADDRESS, CONTRACT_ABI, signer);
       const addr = await signer.getAddress();
@@ -43,6 +46,16 @@ export default function App() {
       setError(e.shortMessage || e.message);
     }
   }
+  async function switchToSepolia() {
+  try {
+    await window.ethereum.request({
+      method: "wallet_switchEthereumChain",
+      params: [{ chainId: "0xaa36a7" }], // 11155111 in hex
+    });
+  } catch (e) {
+    setError(e.shortMessage || e.message);
+  }
+}
 
   useEffect(() => {
     if (!window.ethereum) return;
@@ -59,6 +72,7 @@ export default function App() {
         </button>
       </header>
       {error && <p className="error">{error}</p>}
+      {wrongNetwork && <button onClick={switchToSepolia}>Switch to Sepolia</button>}
 
       {!contract && <p>Connect your wallet on Sepolia to see rooms.</p>}
 
